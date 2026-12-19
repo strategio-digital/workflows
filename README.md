@@ -129,3 +129,10 @@ Any other value of the label `backup` fails the deploy.
 - The run fails when a service rolled back or paused during this deploy, or runs fewer replicas than desired. It then prints the error and the last 60 lines of every task that ended during this deploy, at most 3 per service and without the tasks that ended with neither an error nor a line, and the last 20 of them in the summary of the run, with the values of repository secrets replaced by `***`. Give services a healthcheck and `update_config` with `failure_action: rollback`, so a broken version never replaces the running one.
 - Every service gets the label `com.strategio.repository`. A stack of the same name that belongs to another repository refuses the deploy, so two projects never overwrite each other's stack, volumes or backups.
 - One deploy per repository runs at a time.
+
+## Action lockfile
+
+`.github/workflows/actions.lock` pins every action of these workflows, and the actions those actions call, to a commit. GitHub runs the locked commit for every caller: the actions of a reusable workflow are covered by the lockfile of the repository that defines it, not by the caller's. No lockfile pins the call itself (`uses: …/build.yml@v1`), so the tag `v1` decides which version of these workflows runs.
+
+- After a change to any `uses:`, run `gh actions-lock` (`gh extension install github/gh-actions-lock`) and commit the lockfile with the change. The job `lockfile` of lint fails otherwise, and so does a tag that moved upstream.
+- A new version of an action: change its tag in the workflow, run `gh actions-lock` and check the new commit in the diff.

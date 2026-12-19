@@ -15,3 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -no-color
+
+  # Every action these workflows use, and the actions those call, runs at the commit recorded in
+  # actions.lock. The check fails when a uses: has no entry or a locked tag moved upstream.
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/v0.5.1
